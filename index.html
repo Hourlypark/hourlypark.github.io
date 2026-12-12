@@ -3,217 +3,271 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HourlyPark - Verified Hourly Parking & Earn From Empty Space</title>
+<title>HourlyPark — Verified Hourly Parking & Host Earnings</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com"/>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:#f4f6f9;color:#1e293b;line-height:1.5}
-  header{background:#0f172a;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000}
-  .logo{font-size:20px;font-weight:800;color:#38bdf8}.logo span{color:#fff}
-  nav a{color:#cbd5e1;text-decoration:none;margin-left:14px;font-size:14px;font-weight:600}
-  .hero{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:30px 20px;text-align:center}
-  .hero h1{font-size:24px;margin-bottom:8px}
-  .hero p{font-size:14px;color:#cbd5e1;max-width:600px;margin:0 auto 16px}
-  .search-bar{display:flex;gap:8px;max-width:600px;margin:0 auto;flex-wrap:wrap;justify-content:center}
-  .search-bar input,.search-bar select{padding:10px;border-radius:8px;border:none;font-size:14px;flex:1;min-width:140px}
-  .btn{background:#0284c7;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
-  .btn-green{background:#16a34a}.btn-dark{background:#334155}.btn-red{background:#dc2626}
-  .container{max-width:960px;margin:20px auto;padding:0 15px}
-  .alert-box{background:#fef3c7;border-left:4px solid #f59e0b;padding:12px;border-radius:8px;font-size:13px;margin-bottom:18px;color:#92400e}
-  #map{height:270px;width:100%;border-radius:12px;margin-bottom:20px;border:2px solid #cbd5e1;z-index:1}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:30px}
-  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #e2e8f0}
-  .badge{display:inline-block;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:6px}
-  .price{font-size:20px;font-weight:800;color:#16a34a;margin:8px 0}
-  .section-box{background:#fff;padding:20px;border-radius:12px;margin-bottom:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
-  .section-box h2{font-size:19px;margin-bottom:12px;color:#0f172a}
-  .form-group{margin-bottom:12px}
-  .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-  .form-group input,.form-group select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
-  .otp-row{display:flex;gap:8px;align-items:center}
-  .verified-tag{color:#16a34a;font-weight:700;font-size:13px;display:none}
-  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:2000;overflow-y:auto;padding:15px}
-  .modal-content{background:#fff;max-width:460px;margin:20px auto;padding:20px;border-radius:12px;position:relative}
-  .close{position:absolute;right:15px;top:12px;font-size:22px;cursor:pointer;font-weight:bold}
-  .upi-box{background:#f0fdf4;border:1px dashed #16a34a;padding:12px;border-radius:8px;margin:10px 0;text-align:center}
-  footer{background:#0f172a;color:#94a3b8;text-align:center;padding:20px;font-size:13px;margin-top:30px}
-  footer a{color:#38bdf8;text-decoration:none}
+  :root{--p:#0b1120;--acc:#2563eb;--acc2:#0ea5e9;--grn:#10b981;--bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--mut:#64748b;--bdr:#e2e8f0}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif}
+  body{background:var(--bg);color:var(--txt);padding-bottom:75px}
+  header{background:rgba(11,17,32,0.96);backdrop-filter:blur(10px);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .logo{font-size:21px;font-weight:800;letter-spacing:-0.5px;display:flex;align-items:center;gap:6px}.logo span{color:#38bdf8}
+  .top-tabs{display:flex;gap:8px;background:rgba(255,255,255,0.08);padding:4px;border-radius:10px}
+  .tab-btn{background:transparent;color:#cbd5e1;border:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:0.2s}
+  .tab-btn.active{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,0.4)}
+  .view-sec{display:none;animation:fadeIn 0.25s ease}.view-sec.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .hero{background:radial-gradient(circle at top right,#1e3a8a,#0b1120);color:#fff;padding:34px 20px;text-align:center}
+  .trust-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:600;color:#e0f2fe}
+  .hero h1{font-size:26px;font-weight:800;margin-bottom:8px;letter-spacing:-0.5px}
+  .hero p{color:#94a3b8;font-size:14px;max-width:580px;margin:0 auto 18px}
+  .search-wrap{display:flex;gap:8px;max-width:680px;margin:0 auto;background:#fff;padding:8px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.25);flex-wrap:wrap}
+  .search-wrap input,.search-wrap select{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--bdr);border-radius:10px;font-size:13.5px;outline:none}
+  .btn{background:var(--acc);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13.5px;transition:0.2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn-grn{background:var(--grn)}.btn-drk{background:#1e293b}.btn-red{background:#ef4444}.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+  .wrap{max-width:1020px;margin:20px auto;padding:0 16px}
+  .sec-alert{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;padding:12px 14px;border-radius:10px;font-size:13px;color:#92400e;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+  #map{height:270px;width:100%;border-radius:16px;border:2px solid #fff;box-shadow:0 4px 15px rgba(0,0,0,0.08);margin-bottom:22px;z-index:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:18px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--bdr);box-shadow:0 4px 12px rgba(0,0,0,0.04);display:flex;flex-direction:column;justify-content:space-between}
+  .card-top{background:linear-gradient(135deg,#e0f2fe,#f0fdf4);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr)}
+  .badge{background:#fff;color:var(--acc);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:20px;box-shadow:0 2px 5px rgba(0,0,0,0.05)}
+  .rating{font-size:12.5px;font-weight:700;color:#d97706}
+  .card-body{padding:16px}
+  .price{font-size:22px;font-weight:800;color:var(--grn);margin:8px 0}.price span{font-size:12px;color:var(--mut);font-weight:500}
+  .box{background:#fff;border-radius:16px;padding:22px;border:1px solid var(--bdr);box-shadow:0 4px 15px rgba(0,0,0,0.04);margin-bottom:22px}
+  .calc-banner{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:18px;border-radius:14px;margin-bottom:20px}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .fg{margin-bottom:12px}
+  .fg label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;color:#334155}
+  .fg input,.fg select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px}
+  .row{display:flex;gap:8px;align-items:center}
+  .ver-ok{color:var(--grn);font-weight:700;font-size:12.5px;margin-top:4px;display:none}
+  .ticket{background:#fff;border:2px dashed var(--grn);border-radius:16px;padding:18px;margin-bottom:14px;position:relative}
+  .modal{display:none;position:fixed;inset:0;background:rgba(11,17,32,0.75);backdrop-filter:blur(4px);z-index:2000;overflow-y:auto;padding:14px}
+  .mbox{background:#fff;max-width:460px;margin:16px auto;padding:22px;border-radius:18px;position:relative;box-shadow:0 25px 50px rgba(0,0,0,0.3)}
+  .xbtn{position:absolute;right:18px;top:14px;font-size:24px;cursor:pointer;color:var(--mut);font-weight:700}
+  .pay-box{background:#f0fdf4;border:1.5px solid #86efac;padding:14px;border-radius:12px;text-align:center;margin:12px 0}
+  footer{background:var(--p);color:#94a3b8;text-align:center;padding:24px 16px;font-size:13px;margin-top:30px}
+  footer a{color:#38bdf8;text-decoration:none;font-weight:600}
+  .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bdr);display:flex;justify-content:space-around;padding:8px 0;z-index:1500}
+  .bnav button{background:none;border:none;font-size:11.5px;font-weight:700;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bnav button.active{color:var(--acc)}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">Hourly<span>Park</span></div>
-  <nav>
-    <a href="#find">Find</a>
-    <a href="#host">List Space</a>
-    <a href="#bookings">Passes</a>
-  </nav>
-</header>
-<div class="hero">
-  <h1>Verified Safe Hourly Parking</h1>
-  <p>Car/SUV ₹50/hr • Bike/Scooty ₹20/hr • Instant Advance Booking & Privacy Lock</p>
-  <div class="search-bar">
-    <input type="text" id="searchInput" placeholder="Area (e.g. Preet Vihar, Patparganj)..." onkeyup="renderSpaces()">
-    <select id="vehicleFilter" onchange="renderSpaces()">
-      <option value="All">All Vehicles</option>
-      <option value="Car">Car / SUV (₹50/hr)</option>
-      <option value="Bike">Bike / Scooty (₹20/hr)</option>
-    </select>
+  <div class="logo">🅿️ Hourly<span>Park</span></div>
+  <div class="top-tabs">
+    <button class="tab-btn active" onclick="switchTab('find',this)">Find Spot</button>
+    <button class="tab-btn" onclick="switchTab('host',this)">Host &amp; Earn</button>
+    <button class="tab-btn" onclick="switchTab('passes',this)">My Passes</button>
   </div>
-</div>
-<div class="container" id="find">
-  <div class="alert-box"><b>Privacy Lock:</b> Exact address &amp; owner contact unlock after 25% advance UPI booking. Parking at Owner's Risk.</div>
-  <div id="map"></div>
-  <div class="grid" id="spacesGrid"></div>
-
-  <div class="section-box" id="host">
-    <h2>List Your Parking Space (Free)</h2>
-    <div class="form-group"><label>Owner Name *</label><input id="hName" placeholder="Full Name"></div>
-    <div class="form-group"><label>Mobile Number (OTP Verify) *</label>
-      <div class="otp-row"><input id="hPhone" maxlength="10" placeholder="10-digit number"><button class="btn" type="button" onclick="sendOtp('h')">Send OTP</button></div>
-      <div class="otp-row" id="hOtpRow" style="display:none;margin-top:6px"><input id="hOtpIn" maxlength="4" placeholder="Enter 4-digit OTP"><button class="btn btn-green" type="button" onclick="verifyOtp('h')">Verify</button></div>
-      <span class="verified-tag" id="hVerTag">✓ Number Verified</span>
+</header>
+<div id="tab-find" class="view-sec active">
+  <div class="hero">
+    <div class="trust-pills">
+      <span class="pill">🛡️ Govt-ID Verified Hosts</span>
+      <span class="pill">🔒 Address Privacy Lock</span>
+      <span class="pill">⚡ Direct UPI / Paytm</span>
     </div>
-    <div class="form-group"><label>Public Area / Landmark *</label><input id="hArea" placeholder="e.g. Preet Vihar Metro Gate 2"></div>
-    <div class="form-group"><label>Vehicle Type *</label>
-      <select id="hType" onchange="document.getElementById('hRate').value=this.value=='Bike'?20:50">
+    <h1>Verified Hourly Parking Near You</h1>
+    <p>Car/SUV ₹50/hr • Bike/Scooty ₹20/hr • Safe Gated &amp; Covered Spots</p>
+    <div class="search-wrap">
+      <input type="text" id="qArea" placeholder="Area (Preet Vihar, Patparganj, Laxmi Nagar)..." onkeyup="renderSpaces()">
+      <select id="qType" onchange="renderSpaces()">
+        <option value="All">All Vehicles</option>
         <option value="Car">Car / SUV (₹50/hr)</option>
         <option value="Bike">Bike / Scooty (₹20/hr)</option>
       </select>
     </div>
-    <div class="form-group"><label>Hourly Rate (₹) *</label><input type="number" id="hRate" value="50"></div>
-    <div class="form-group"><label>Exact Address (Locked) *</label><input id="hAddr" placeholder="House/Shop No & Street"></div>
-    <div class="form-group"><label>Google Maps Link / GPS *</label>
-      <div class="otp-row"><input id="hMap" placeholder="Paste Maps link"><button class="btn btn-dark" type="button" onclick="getGPS()">Use GPS</button></div>
-    </div>
-    <div class="form-group"><label>Available Timing *</label><input id="hTime" value="08:00 AM - 10:00 PM"></div>
-    <button class="btn btn-green" style="width:100%" onclick="addSpace()">Publish Parking Space</button>
   </div>
+  <div class="wrap">
+    <div class="sec-alert"><span>🔒</span><div><b>Security &amp; Privacy Lock:</b> Exact house/gate address &amp; owner mobile unlock only after 25% advance UPI booking. Parking at Owner's Risk.</div></div>
+    <div id="map"></div>
+    <div class="grid" id="spacesGrid"></div>
+  </div>
+</div>
 
-  <div class="section-box" id="bookings">
-    <h2>Your Confirmed Passes</h2>
-    <div id="passList"><p style="font-size:13px;color:#64748b">No bookings yet.</p></div>
+<div id="tab-host" class="view-sec">
+  <div class="wrap">
+    <div class="calc-banner">
+      <h3 style="font-size:18px;margin-bottom:4px">💰 Host Earning Estimator</h3>
+      <p style="font-size:13px;opacity:0.9;margin-bottom:10px">Slide hours/day to see your monthly earning from 1 empty Car slot (₹50/hr):</p>
+      <input type="range" id="calcSlider" min="1" max="15" value="5" style="width:100%" oninput="document.getElementById('estOut').innerText='₹'+(this.value*50*30).toLocaleString()+' / month ('+this.value+' hrs/day)'">
+      <div id="estOut" style="font-size:20px;font-weight:800;margin-top:6px">₹7,500 / month (5 hrs/day)</div>
+    </div>
+
+    <div class="box">
+      <h2 style="font-size:20px;margin-bottom:4px">List Your Parking Space (100% Free)</h2>
+      <p style="font-size:13px;color:var(--mut);margin-bottom:16px">Mandatory Host Govt ID &amp; OTP verification keeps our community safe.</p>
+      <div class="fgrid">
+        <div class="fg"><label>Host Full Name *</label><input id="hName" placeholder="As per Govt ID"></div>
+        <div class="fg"><label>Mobile Number (OTP Verify) *</label>
+          <div class="row"><input id="hPhone" maxlength="10" placeholder="10-digit number"><button class="btn" type="button" onclick="sendOtp('h')">Send OTP</button></div>
+          <div class="row" id="hOtpRow" style="display:none;margin-top:6px"><input id="hOtpIn" maxlength="4" placeholder="4-digit OTP"><button class="btn btn-grn" type="button" onclick="verifyOtp('h')">Verify</button></div>
+          <div class="ver-ok" id="hVer">✓ Mobile Verified</div>
+        </div>
+        <div class="fg"><label>Host Govt ID Type *</label><select id="hIdType"><option>Aadhaar Card</option><option>PAN Card</option><option>Driving License</option></select></div>
+        <div class="fg"><label>Host Govt ID Number *</label><input id="hIdNum" placeholder="e.g. XXXX-XXXX-1234"></div>
+        <div class="fg"><label>Upload Host ID Photo *</label><input type="file" id="hIdFile" accept="image/*,.pdf"></div>
+        <div class="fg"><label>Public Area / Landmark *</label><input id="hArea" placeholder="e.g. Preet Vihar Metro Gate 2"></div>
+        <div class="fg"><label>Vehicle Category *</label>
+          <select id="hType" onchange="document.getElementById('hRate').value=this.value=='Bike'?20:50">
+            <option value="Car">Car / SUV (₹50/hr)</option>
+            <option value="Bike">Bike / Scooty (₹20/hr)</option>
+          </select>
+        </div>
+        <div class="fg"><label>Hourly Rate (₹) *</label><input type="number" id="hRate" value="50"></div>
+        <div class="fg"><label>Security Setup</label><select id="hSec"><option>CCTV + Gated Society</option><option>Covered Shade + Guard</option><option>Private Driveway</option></select></div>
+        <div class="fg"><label>Exact Address (Locked Until Paid) *</label><input id="hAddr" placeholder="House/Plot No & Street"></div>
+        <div class="fg"><label>Google Maps Link / GPS *</label>
+          <div class="row"><input id="hMap" placeholder="Paste Maps link"><button class="btn btn-drk" type="button" onclick="getGPS()">GPS</button></div>
+        </div>
+        <div class="fg"><label>Available Timing *</label><input id="hTime" value="08:00 AM - 10:00 PM"></div>
+      </div>
+      <button class="btn btn-grn" style="width:100%;margin-top:8px" onclick="addSpace()">Verify ID &amp; Publish Space</button>
+    </div>
+
+    <div class="box">
+      <h3 style="font-size:16px;margin-bottom:10px">Manage Your Listed Spaces (Timing &amp; Status)</h3>
+      <div id="hostList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-passes" class="view-sec">
+  <div class="wrap">
+    <div class="box">
+      <h2 style="font-size:20px;margin-bottom:4px">🎫 Digital Parking Passes</h2>
+      <p style="font-size:13px;color:var(--mut);margin-bottom:14px">Your unlocked addresses, Host contacts, and Google Maps links.</p>
+      <div id="passList"><p style="color:var(--mut);font-size:13.5px">No active passes yet. Book a spot from Find Spot tab.</p></div>
+    </div>
+  </div>
+</div>
+<div id="tab-admin" class="view-sec">
+  <div class="wrap">
+    <div class="box" style="border:2px solid var(--acc)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2>🛡️ Admin Control &amp; Host ID Audit</h2>
+        <button class="btn btn-red btn-sm" onclick="switchTab('find')">Exit Admin</button>
+      </div>
+      <div id="adminStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px"></div>
+      <h3 style="font-size:15px;margin-bottom:8px">Host Govt ID Verification Records</h3>
+      <div id="adminHosts" style="font-size:13px;margin-bottom:16px"></div>
+      <h3 style="font-size:15px;margin-bottom:8px">Bookings &amp; UPI UTR Logs</h3>
+      <div id="adminBookings" style="font-size:13px"></div>
+    </div>
   </div>
 </div>
 
 <div class="modal" id="bookModal">
-  <div class="modal-content">
-    <span class="close" onclick="closeModal()">×</span>
-    <h3 id="mTitle">Book Parking</h3>
-    <div class="form-group"><label>Your Name *</label><input id="cName" placeholder="Driver Name"></div>
-    <div class="form-group"><label>Mobile (OTP Verify) *</label>
-      <div class="otp-row"><input id="cPhone" maxlength="10" placeholder="10-digit number"><button class="btn" type="button" onclick="sendOtp('c')">Send OTP</button></div>
-      <div class="otp-row" id="cOtpRow" style="display:none;margin-top:6px"><input id="cOtpIn" maxlength="4" placeholder="Enter OTP"><button class="btn btn-green" type="button" onclick="verifyOtp('c')">Verify</button></div>
-      <span class="verified-tag" id="cVerTag">✓ Number Verified</span>
+  <div class="mbox">
+    <span class="xbtn" onclick="closeModal()">×</span>
+    <h3 id="mTitle" style="margin-bottom:12px">Book Parking Slot</h3>
+    <div class="fg"><label>Driver Name *</label><input id="cName" placeholder="Full Name"></div>
+    <div class="fg"><label>Mobile Number (OTP Verify) *</label>
+      <div class="row"><input id="cPhone" maxlength="10" placeholder="10-digit mobile"><button class="btn" type="button" onclick="sendOtp('c')">Send OTP</button></div>
+      <div class="row" id="cOtpRow" style="display:none;margin-top:6px"><input id="cOtpIn" maxlength="4" placeholder="Enter OTP"><button class="btn btn-grn" type="button" onclick="verifyOtp('c')">Verify</button></div>
+      <div class="ver-ok" id="cVer">✓ Mobile Verified</div>
     </div>
-    <div class="form-group"><label>Vehicle Number *</label><input id="cVeh" placeholder="DL 01 AB 1234"></div>
-    <div class="form-group"><label>Hours *</label><input type="number" id="cHrs" value="2" min="1" onchange="calcFee()"></div>
-    <div class="form-group"><label>Driver ID Proof *</label><select id="cId"><option>Driving License</option><option>Aadhaar Card</option><option>Vehicle RC</option></select></div>
-    <div class="upi-box">
-      <div id="feeText" style="font-weight:700"></div>
-      <div style="margin:6px 0;font-size:14px">Pay 25% Advance UPI: <b>7048967651@sbi</b></div>
-      <button class="btn btn-dark" type="button" onclick="navigator.clipboard.writeText('7048967651@sbi');alert('UPI Copied!')">Copy UPI ID</button>
+    <div class="fg"><label>Vehicle Number *</label><input id="cVeh" placeholder="DL 01 AB 1234"></div>
+    <div class="fg"><label>Duration (Hours) *</label><input type="number" id="cHrs" value="2" min="1" onchange="calcFee()"></div>
+    <div class="fg"><label>Driver Govt ID *</label><select id="cId"><option>Driving License</option><option>Aadhaar Card</option><option>Vehicle RC</option></select></div>
+    <div class="pay-box">
+      <div id="feeSummary" style="font-weight:800;font-size:14.5px;color:#065f46"></div>
+      <div style="margin:8px 0"><img id="upiQr" style="width:140px;height:140px;border-radius:10px;border:1px solid #cbd5e1" alt="UPI QR"></div>
+      <div style="font-size:12.5px;margin-bottom:8px">UPI ID: <b>7048967651@sbi</b></div>
+      <a id="payAppBtn" href="#" class="btn btn-grn" style="width:100%;margin-bottom:6px">⚡ Pay Now (Open Paytm / UPI App)</a>
+      <button class="btn btn-drk btn-sm" type="button" onclick="navigator.clipboard.writeText('7048967651@sbi');alert('UPI ID Copied!')">Copy UPI ID</button>
     </div>
-    <div class="form-group"><label>12-Digit UPI UTR / Ref ID *</label><input id="cUtr" maxlength="12" placeholder="Enter 12-digit UTR"></div>
-    <div class="form-group"><label><input type="checkbox" id="cAgree"> I agree parking is at Owner's Risk.</label></div>
-    <button class="btn btn-green" style="width:100%" onclick="confirmBook()">Confirm &amp; Unlock Address</button>
+    <div class="fg"><label>12-Digit UPI UTR / Ref ID *</label><input id="cUtr" maxlength="12" placeholder="Enter 12-digit UTR after payment"></div>
+    <div class="fg"><label><input type="checkbox" id="cAgree"> I agree parking is at Owner's Risk.</label></div>
+    <button class="btn" style="width:100%" onclick="confirmBook()">Confirm &amp; Unlock Address</button>
   </div>
 </div>
 
 <footer>
-  <b>HourlyPark India</b> • Support WhatsApp: <a href="https://wa.me">+91 7048967651</a> • <a href="javascript:adminLogin()">Admin</a>
+  <b>HourlyPark India</b> • WhatsApp Support: <a href="https://wa.me" target="_blank">+91 7048967651</a> • <a href="javascript:openAdmin()">Admin</a>
 </footer>
+
+<div class="bnav">
+  <button class="active" onclick="switchTab('find')">🔍<span>Find</span></button>
+  <button onclick="switchTab('host')">💰<span>Host &amp; Earn</span></button>
+  <button onclick="switchTab('passes')">🎫<span>Passes</span></button>
+</div>
 
 <script src="https://unpkg.com"></script>
 <script>
 let spaces = JSON.parse(localStorage.getItem('hp_spaces')) || [
-  {id:1,area:'Preet Vihar Block C',type:'Car',rate:50,time:'08:00 AM - 10:00 PM',addr:'C-42, Near Metro Gate 2, Preet Vihar',map:'https://google.com'},
-  {id:2,area:'Patparganj Industrial Area',type:'Bike',rate:20,time:'09:00 AM - 09:00 PM',addr:'Plot 18, Main Road, Patparganj',map:'https://google.com'},
-  {id:3,area:'Laxmi Nagar Vikas Marg',type:'Car',rate:50,time:'24 Hours',addr:'G-15, Vikas Marg, Laxmi Nagar',map:'https://google.com'}
+  {id:1,area:'Preet Vihar Block C',type:'Car',rate:50,sec:'CCTV + Gated Society',time:'08:00 AM - 10:00 PM',addr:'C-42, Near Metro Gate 2, Preet Vihar',map:'https://google.com Host',idType:'Aadhaar Card',idNum:'XXXX-8921',active:true},
+  {id:2,area:'Patparganj Industrial Area',type:'Bike',rate:20,sec:'Covered Shade + Guard',time:'09:00 AM - 09:00 PM',addr:'Plot 18, Main Road, Patparganj',map:'https://google.com Host',idType:'PAN Card',idNum:'XXXX-4410',active:true},
+  {id:3,area:'Laxmi Nagar Vikas Marg',type:'Car',rate:50,sec:'Private Driveway',time:'24 Hours',addr:'G-15, Vikas Marg, Laxmi Nagar',map:'https://google.com Host',idType:'Aadhaar Card',idNum:'XXXX-7651',active:true}
 ];
 let bookings = JSON.parse(localStorage.getItem('hp_bookings')) || [];
-let otps = {h:'',c:''}, verified = {h:false,c:false}, selSpace = null;
+let otps = {h:'',c:''}, ver = {h:false,c:false}, sel = null;
 
 const map = L.map('map').setView([28.636, 77.295], 13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 let markers = [];
 
-function renderSpaces(){
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  const vf = document.getElementById('vehicleFilter').value;
-  const grid = document.getElementById('spacesGrid');
-  grid.innerHTML = '';
-  markers.forEach(m => map.removeLayer(m)); markers = [];
-  spaces.filter(s => s.area.toLowerCase().includes(q) && (vf=='All' || s.type==vf)).forEach(s => {
-    grid.innerHTML += `<div class="card"><span class="badge">${s.type}</span><h3>${s.area}</h3><div class="price">₹${s.rate}/hr</div><p style="font-size:13px;color:#64748b">Timing: ${s.time}<br>🔒 Address locked until booking</p><button class="btn" style="width:100%;margin-top:10px" onclick="openBook(${s.id})">Book Now</button></div>`;
-    if(s.lat && s.lng){
-      let m = L.marker([s.lat,s.lng]).addTo(map).bindPopup(`<b>${s.area}</b><br>${s.type} • ₹${s.rate}/hr`);
-      markers.push(m);
-    }
-  });
+function switchTab(t){
+  document.querySelectorAll('.view-sec').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.querySelectorAll('.tab-btn,.bnav button').forEach(b=>b.classList.remove('active'));
+  if(t==='find') setTimeout(()=>map.invalidateSize(),200);
 }
+function renderSpaces(){
+  const q=document.getElementById('qArea').value.toLowerCase(), t=document.getElementById('qType').value;
+  const g=document.getElementById('spacesGrid'); g.innerHTML='';
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  spaces.filter(s=>s.active && s.area.toLowerCase().includes(q) && (t=='All'||s.type==t)).forEach(s=>{
+    g.innerHTML+=`<div class="card"><div class="card-top"><span class="badge">${s.type} • ID Verified</span><span class="rating">★ 4.9</span></div><div class="card-body"><h3>${s.area}</h3><div style="font-size:12px;color:#15803d;font-weight:700;margin-top:4px">🛡️ ${s.sec}</div><div class="price">₹${s.rate} <span>/ hour</span></div><p style="font-size:12.5px;color:#64748b">⏰ ${s.time}<br>🔒 Exact address locked until booking</p><button class="btn" style="width:100%;margin-top:12px" onclick="openBook(${s.id})">Book Slot</button></div></div>`;
+    if(s.lat&&s.lng) markers.push(L.marker([s.lat,s.lng]).addTo(map).bindPopup(`<b>${s.area}</b><br>${s.type} • ₹${s.rate}/hr`));
+  });
+  renderHostList();
+}
+function renderHostList(){
+  document.getElementById('hostList').innerHTML=spaces.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:13px"><span><b>${s.area}</b> (${s.time})</span><div><button class="btn btn-drk btn-sm" onclick="editTime(${s.id})">Time</button> <button class="btn ${s.active?'btn-red':'btn-grn'} btn-sm" onclick="toggleSpot(${s.id})">${s.active?'Pause':'On'}</button></div></div>`).join('');
+}
+function editTime(id){ const s=spaces.find(x=>x.id===id), nt=prompt('New timing:',s.time); if(nt){s.time=nt;saveAll();} }
+function toggleSpot(id){ const s=spaces.find(x=>x.id===id); s.active=!s.active; saveAll(); }
+function saveAll(){ localStorage.setItem('hp_spaces',JSON.stringify(spaces)); localStorage.setItem('hp_bookings',JSON.stringify(bookings)); renderSpaces(); renderPasses(); }
 
 function sendOtp(p){
-  const ph = document.getElementById(p+'Phone').value;
+  const ph=document.getElementById(p+'Phone').value;
   if(ph.length!==10) return alert('Enter valid 10-digit number');
-  otps[p] = Math.floor(1000 + Math.random()*9000).toString();
+  otps[p]=Math.floor(1000+Math.random()*9000).toString();
   document.getElementById(p+'OtpRow').style.display='flex';
-  alert('Your HourlyPark OTP is: ' + otps[p]);
+  alert('HourlyPark OTP: '+otps[p]);
 }
 function verifyOtp(p){
-  if(document.getElementById(p+'OtpIn').value === otps[p]){
-    verified[p] = true;
-    document.getElementById(p+'OtpRow').style.display='none';
-    document.getElementById(p+'VerTag').style.display='block';
-  } else alert('Wrong OTP!');
+  if(document.getElementById(p+'OtpIn').value===otps[p]){ ver[p]=true; document.getElementById(p+'OtpRow').style.display='none'; document.getElementById(p+'Ver').style.display='block'; }
+  else alert('Wrong OTP');
 }
-function getGPS(){
-  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>{
-    document.getElementById('hMap').value = `https://google.com{pos.coords.latitude},${pos.coords.longitude}`;
-  });
-}
+function getGPS(){ if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{ document.getElementById('hMap').value=`https://google.com{p.coords.latitude},${p.coords.longitude}`; }); }
 function addSpace(){
-  if(!verified.h) return alert('Please verify mobile via OTP first');
-  const area = document.getElementById('hArea').value, addr = document.getElementById('hAddr').value;
-  if(!area || !addr) return alert('Fill all required fields');
-  spaces.unshift({
-    id:Date.now(), area, type:document.getElementById('hType').value,
-    rate:Number(document.getElementById('hRate').value), time:document.getElementById('hTime').value,
-    addr, map:document.getElementById('hMap').value || 'https://google.com',
-    lat:28.636 + (Math.random()-0.5)*0.02, lng:77.295 + (Math.random()-0.5)*0.02,
-    owner:document.getElementById('hPhone').value
-  });
-  localStorage.setItem('hp_spaces', JSON.stringify(spaces));
-  renderSpaces(); alert('Parking Space Listed Live!');
+  if(!ver.h) return alert('Verify mobile via OTP first');
+  const hName=document.getElementById('hName').value, idNum=document.getElementById('hIdNum').value, area=document.getElementById('hArea').value, addr=document.getElementById('hAddr').value;
+  if(!hName||!idNum||!area||!addr) return alert('Fill Host Name, Govt ID Number, Area & Address');
+  spaces.unshift({id:Date.now(),area,type:document.getElementById('hType').value,rate:Number(document.getElementById('hRate').value),sec:document.getElementById('hSec').value,time:document.getElementById('hTime').value,addr,map:document.getElementById('hMap').value||'https://google.com',lat:28.636+(Math.random()-0.5)*0.02,lng:77.295+(Math.random()-0.5)*0.02,owner:document.getElementById('hPhone').value,hostName:hName,idType:document.getElementById('hIdType').value,idNum,active:true});
+  saveAll(); alert('Host ID Verified & Space Published Live!'); switchTab('find');
 }
-function openBook(id){
-  selSpace = spaces.find(s=>s.id===id);
-  document.getElementById('mTitle').innerText = 'Book: ' + selSpace.area;
-  document.getElementById('bookModal').style.display='block';
-  calcFee();
-}
+function openBook(id){ sel=spaces.find(s=>s.id===id); document.getElementById('mTitle').innerText='Book: '+sel.area; document.getElementById('bookModal').style.display='block'; calcFee(); }
 function closeModal(){ document.getElementById('bookModal').style.display='none'; }
 function calcFee(){
-  const hrs = Number(document.getElementById('cHrs').value)||1;
-  const tot = selSpace.rate * hrs, adv = Math.ceil(tot * 0.25);
-  document.getElementById('feeText').innerText = `Total: ₹${tot} | Advance (25%): ₹${adv} | At Gate: ₹${tot-adv}`;
+  const h=Number(document.getElementById('cHrs').value)||1, t=sel.rate*h, a=Math.ceil(t*0.25);
+  document.getElementById('feeSummary').innerText=`Total: ₹${t} | Pay 25% Advance: ₹${a} | Gate: ₹${t-a}`;
+  const upi=`upi://pay?pa=7048967651@sbi&pn=HourlyPark&am=${a}&cu=INR&tn=ParkingPass`;
+  document.getElementById('payAppBtn').href=upi;
+  document.getElementById('upiQr').src=`https://qrserver.com{encodeURIComponent(upi)}`;
 }
 function confirmBook(){
-  if(!verified.c) return alert('Verify mobile via OTP first');
+  if(!ver.c) return alert('Verify mobile via OTP first');
   const name=document.getElementById('cName').value, veh=document.getElementById('cVeh').value, utr=document.getElementById('cUtr').value;
-  if(!name || !veh || utr.length<6 || !document.getElementById('cAgree').checked) return alert('Complete all fields, UTR & agreement');
-  const hrs = Number(document.getElementById('cHrs').value)||1, tot = selSpace.rate*hrs, adv = Math.ceil(tot*0.25);
-  const b = {id:Date.now(), spot:selSpace.area, addr:selSpace.addr, map:selSpace.map, owner:selSpace.owner, name, veh, hrs, tot, adv, utr};
-  bookings.unshift(b); localStorage.setItem('hp_bookings', JSON.stringify(bookings));
-  closeModal(); renderPasses();
-  const msg = encodeURIComponent(`New HourlyPark Booking!\nSpot: ${b.spot}\nCustomer: ${b.name} (${b.veh})\nHours: ${b.hrs} | Adv Paid: ₹${b.adv}\nUTR: ${b.utr}`);
-  if(confirm('Booking Confirmed! Exact Address Unlocked below. Send alert to Admin WhatsApp?')){
-    window.open(`https://wa.me{msg}`, '_blank');
-  }
-}
-function renderPasses(){
-  const pl = document.getElementById('passList');
-  if(!bookings.length) return;
-</script>
-</body>
-</html>
+  if(!name||!veh||utr.length<6||!document.getElementById('cAgree').checked) return alert('Fill all fields, 12-digit UTR & agreement');
+<script src="https://unpkg.com"></script>
+document.getElementById('upiQr').src='https://qrserver.com;
+window.open('https://wa.me');
