@@ -1,879 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HourlyPark - Instant Safe Parking & Earn From Your Empty Space</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #0f172a;
-            --accent: #10b981;
-            --accent-hover: #059669;
-            --blue: #2563eb;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
-        
-        /* Header & Nav */
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .logo span { color: var(--accent); }
-        .nav-tabs { display: flex; gap: 10px; }
-        .nav-btn {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: 0.2s;
-        }
-        .nav-btn.active, .nav-btn:hover { background: var(--accent); color: #fff; }
-
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: white;
-            padding: 2.5rem 5%;
-            text-align: center;
-        }
-        .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
-        .hero p { color: #cbd5e1; max-width: 600px; margin: 0 auto 1.5rem; font-size: 0.95rem; }
-        .search-bar {
-            background: white;
-            padding: 8px;
-            border-radius: 12px;
-            max-width: 700px;
-            margin: 0 auto;
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .search-bar input, .search-bar select {
-            flex: 1;
-            min-width: 140px;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-blue { background: var(--blue); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        .btn-danger { background: var(--danger); color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-
-        /* Container & Sections */
-        .container { max-width: 1100px; margin: 2rem auto; padding: 0 5%; }
-        .section { display: none; }
-        .section.active { display: block; }
-
-        /* Safety Banner */
-        .safety-banner {
-            background: #fef3c7;
-            border-left: 4px solid var(--warning);
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            font-size: 0.88rem;
-            color: #92400e;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Parking Cards Grid */
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 1.25rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            transition: 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-        .badge-green { background: #d1fae5; color: #065f46; }
-        .badge-blue { background: #dbeafe; color: #1e40af; }
-        .badge-gray { background: #f1f5f9; color: #475569; }
-        .card-title { font-size: 1.15rem; font-weight: 700; margin: 8px 0 4px; }
-        .card-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
-        .price-tag { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
-        .price-tag span { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
-        .features { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 15px; }
-        .feat-tag { background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; color: #334155; }
-
-        /* Forms */
-        .form-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            max-width: 650px;
-            margin: 0 auto;
-        }
-        .form-group { margin-bottom: 1.1rem; }
-        .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 5px; }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-
-        /* Modal */
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
-            display: none; justify-content: center; align-items: center; z-index: 1000; padding: 15px;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal {
-            background: white; width: 100%; max-width: 500px; border-radius: 16px;
-            padding: 1.5rem; max-height: 90vh; overflow-y: auto; position: relative;
-        }
-        .close-modal {
-            position: absolute; top: 15px; right: 15px; background: #f1f5f9;
-            border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold;
-        }
-
-        /* UPI Box */
-        .upi-box {
-            background: #f0fdf4; border: 2px dashed var(--accent);
-            padding: 1rem; border-radius: 10px; text-align: center; margin: 12px 0;
-        }
-        .upi-id { font-size: 1.1rem; font-weight: 800; color: #065f46; background: white; padding: 6px 12px; border-radius: 6px; display: inline-block; margin: 6px 0; border: 1px solid #a7f3d0; }
-
-        /* Floating WhatsApp */
-        .wa-float {
-            position: fixed; bottom: 20px; right: 20px; background: #25D366; color: white;
-            padding: 12px 18px; border-radius: 50px; text-decoration: none; font-weight: 700;
-            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4); display: flex; align-items: center; gap: 8px; z-index: 99;
-        }
-
-        /* Footer */
-        footer {
-            background: var(--primary); color: #94a3b8; text-align: center; padding: 2rem 5%; margin-top: 4rem; font-size: 0.85rem;
-        }
-        .admin-trigger { color: #334155; cursor: pointer; margin-top: 10px; display: inline-block; font-size: 0.75rem; }
-
-        @media (max-width: 600px) {
-            .row-2 { grid-template-columns: 1fr; }
-            .hero h1 { font-size: 1.5rem; }
-            header { flex-direction: column; gap: 10px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HourlyPark - Verified Hourly Parking & Earn From Empty Space</title>
+<link rel="stylesheet" href="https://unpkg.com"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#f4f6f9;color:#1e293b;line-height:1.5}
+  header{background:#0f172a;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000}
+  .logo{font-size:20px;font-weight:800;color:#38bdf8}.logo span{color:#fff}
+  nav a{color:#cbd5e1;text-decoration:none;margin-left:14px;font-size:14px;font-weight:600}
+  .hero{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:30px 20px;text-align:center}
+  .hero h1{font-size:24px;margin-bottom:8px}
+  .hero p{font-size:14px;color:#cbd5e1;max-width:600px;margin:0 auto 16px}
+  .search-bar{display:flex;gap:8px;max-width:600px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+  .search-bar input,.search-bar select{padding:10px;border-radius:8px;border:none;font-size:14px;flex:1;min-width:140px}
+  .btn{background:#0284c7;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn-green{background:#16a34a}.btn-dark{background:#334155}.btn-red{background:#dc2626}
+  .container{max-width:960px;margin:20px auto;padding:0 15px}
+  .alert-box{background:#fef3c7;border-left:4px solid #f59e0b;padding:12px;border-radius:8px;font-size:13px;margin-bottom:18px;color:#92400e}
+  #map{height:270px;width:100%;border-radius:12px;margin-bottom:20px;border:2px solid #cbd5e1;z-index:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:30px}
+  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #e2e8f0}
+  .badge{display:inline-block;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:6px}
+  .price{font-size:20px;font-weight:800;color:#16a34a;margin:8px 0}
+  .section-box{background:#fff;padding:20px;border-radius:12px;margin-bottom:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+  .section-box h2{font-size:19px;margin-bottom:12px;color:#0f172a}
+  .form-group{margin-bottom:12px}
+  .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  .form-group input,.form-group select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+  .otp-row{display:flex;gap:8px;align-items:center}
+  .verified-tag{color:#16a34a;font-weight:700;font-size:13px;display:none}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:2000;overflow-y:auto;padding:15px}
+  .modal-content{background:#fff;max-width:460px;margin:20px auto;padding:20px;border-radius:12px;position:relative}
+  .close{position:absolute;right:15px;top:12px;font-size:22px;cursor:pointer;font-weight:bold}
+  .upi-box{background:#f0fdf4;border:1px dashed #16a34a;padding:12px;border-radius:8px;margin:10px 0;text-align:center}
+  footer{background:#0f172a;color:#94a3b8;text-align:center;padding:20px;font-size:13px;margin-top:30px}
+  footer a{color:#38bdf8;text-decoration:none}
+</style>
 </head>
 <body>
-
 <header>
-    <div class="logo" onclick="switchTab('find')">
-        <i class="fas fa-parking" style="color: var(--accent);"></i> Hourly<span>Park</span>
-    </div>
-    <div class="nav-tabs">
-        <button class="nav-btn active" id="tab-find" onclick="switchTab('find')"><i class="fas fa-search"></i> Find Parking</button>
-        <button class="nav-btn" id="tab-host" onclick="switchTab('host')"><i class="fas fa-plus-circle"></i> List Your Space</button>
-        <button class="nav-btn" id="tab-bookings" onclick="switchTab('bookings')"><i class="fas fa-ticket-alt"></i> My Bookings</button>
-    </div>
+  <div class="logo">Hourly<span>Park</span></div>
+  <nav>
+    <a href="#find">Find</a>
+    <a href="#host">List Space</a>
+    <a href="#bookings">Passes</a>
+  </nav>
 </header>
+<div class="hero">
+  <h1>Verified Safe Hourly Parking</h1>
+  <p>Car/SUV ₹50/hr • Bike/Scooty ₹20/hr • Instant Advance Booking & Privacy Lock</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Area (e.g. Preet Vihar, Patparganj)..." onkeyup="renderSpaces()">
+    <select id="vehicleFilter" onchange="renderSpaces()">
+      <option value="All">All Vehicles</option>
+      <option value="Car">Car / SUV (₹50/hr)</option>
+      <option value="Bike">Bike / Scooty (₹20/hr)</option>
+    </select>
+  </div>
+</div>
+<div class="container" id="find">
+  <div class="alert-box"><b>Privacy Lock:</b> Exact address &amp; owner contact unlock after 25% advance UPI booking. Parking at Owner's Risk.</div>
+  <div id="map"></div>
+  <div class="grid" id="spacesGrid"></div>
 
-<section class="hero" id="hero-banner">
-    <h1>Book Verified Safe Parking by the Hour</h1>
-    <p>No more circling for parking or risking challans. Book private driveways, gated societies & commercial spots instantly.</p>
-    <div class="search-bar">
-        <input type="text" id="search-area" placeholder="Enter Area, Market, Metro Station (e.g., Preet Vihar, CP)..." onkeyup="renderListings()">
-        <select id="filter-vehicle" onchange="renderListings()">
-            <option value="ALL">All Vehicles</option>
-            <option value="Car">Car / SUV</option>
-            <option value="Bike">Bike / Scooty</option>
-        </select>
-        <button class="btn-primary" onclick="renderListings()"><i class="fas fa-search"></i> Search</button>
+  <div class="section-box" id="host">
+    <h2>List Your Parking Space (Free)</h2>
+    <div class="form-group"><label>Owner Name *</label><input id="hName" placeholder="Full Name"></div>
+    <div class="form-group"><label>Mobile Number (OTP Verify) *</label>
+      <div class="otp-row"><input id="hPhone" maxlength="10" placeholder="10-digit number"><button class="btn" type="button" onclick="sendOtp('h')">Send OTP</button></div>
+      <div class="otp-row" id="hOtpRow" style="display:none;margin-top:6px"><input id="hOtpIn" maxlength="4" placeholder="Enter 4-digit OTP"><button class="btn btn-green" type="button" onclick="verifyOtp('h')">Verify</button></div>
+      <span class="verified-tag" id="hVerTag">✓ Number Verified</span>
     </div>
-</section>
-
-<div class="container">
-    <!-- TAB 1: FIND PARKING -->
-    <div id="section-find" class="section active">
-        <div class="safety-banner">
-            <i class="fas fa-shield-alt fa-lg"></i>
-            <div>
-                <strong>Privacy & Safety Lock:</strong> Exact house/gate address & owner phone number unlock immediately after Advance Booking confirmation. All vehicles are parked at Owner's Risk.
-            </div>
-        </div>
-        <div id="listings-grid" class="grid"></div>
+    <div class="form-group"><label>Public Area / Landmark *</label><input id="hArea" placeholder="e.g. Preet Vihar Metro Gate 2"></div>
+    <div class="form-group"><label>Vehicle Type *</label>
+      <select id="hType" onchange="document.getElementById('hRate').value=this.value=='Bike'?20:50">
+        <option value="Car">Car / SUV (₹50/hr)</option>
+        <option value="Bike">Bike / Scooty (₹20/hr)</option>
+      </select>
     </div>
-
-    <!-- TAB 2: LIST YOUR SPACE (HOST) -->
-    <div id="section-host" class="section">
-        <div class="form-card">
-            <h2 style="margin-bottom: 5px;"><i class="fas fa-hand-holding-usd" style="color: var(--accent);"></i> Earn Money From Your Empty Parking</h2>
-            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem;">List your driveway, shop front, or society slot for free. Set your own available hours.</p>
-            
-            <form id="host-form" onsubmit="addHostListing(event)">
-                <div class="row-2">
-                    <div class="form-group">
-                        <label>Your Full Name *</label>
-                        <input type="text" id="h-name" required placeholder="e.g., Rajesh Sharma">
-                    </div>
-                    <div class="form-group">
-                        <label>WhatsApp Mobile Number *</label>
-                        <input type="tel" id="h-phone" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
-                    </div>
-                </div>
-
-                <div class="row-2">
-                    <div class="form-group">
-                        <label>Public Area / Landmark (Visible to All) *</label>
-                        <input type="text" id="h-area" required placeholder="e.g., Near Preet Vihar Metro Gate 2">
-                    </div>
-                    <div class="form-group">
-                        <label>Vehicle Type Allowed *</label>
-                        <select id="h-vehicle">
-                            <option value="Car & Bike">Car & Bike Both</option>
-                            <option value="Car">Car / SUV Only</option>
-                            <option value="Bike">Bike / Scooty Only</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Exact Private Address (Locked - Revealed Only After Booking) *</label>
-                    <input type="text" id="h-exact" required placeholder="House No, Block, Street Name, Google Maps Pin Link">
-                </div>
-
-                <div class="row-2">
-                    <div class="form-group">
-                        <label>Hourly Rate (₹50 per hour) *</label>
-                        <input type="number" id="h-price" required min="10" max="500" value="40">
-                    </div>
-                    <div class="form-group">
-                        <label>Available Timing *</label>
-                        <input type="text" id="h-timing" required value="08:00 AM - 10:00 PM" placeholder="e.g., 24 Hours or 9 AM - 8 PM">
-                    </div>
-                </div>
-
-                <div class="row-2">
-                    <div class="form-group">
-                        <label>Security Features</label>
-                        <select id="h-security">
-                            <option value="CCTV + Gated Society">CCTV + Gated Society</option>
-                            <option value="Covered Shade + Guard">Covered Shade + Guard</option>
-                            <option value="Open Private Driveway">Open Private Driveway</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Host ID Proof Type (For Verification) *</label>
-                        <select id="h-idtype">
-                            <option value="Aadhaar Card">Aadhaar Card</option>
-                            <option value="Driving License">Driving License</option>
-                            <option value="Electricity Bill / Property ID">Electricity Bill / Property ID</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Upload ID Proof / Space Photo (Optional)</label>
-                    <input type="file" id="h-doc" accept="image/*,.pdf">
-                </div>
-
-                <div class="form-group" style="background: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.85rem;">
-                    <input type="checkbox" id="h-terms" required style="width: auto; margin-right: 6px;">
-                    I confirm I am authorized to rent this space and agree to HourlyPark's Terms & Owner's Risk Policy.
-                </div>
-
-                <button type="submit" class="btn-primary" style="width: 100%; font-size: 1rem;">
-                    <i class="fas fa-check-circle"></i> Publish Parking Space Now
-                </button>
-            </form>
-        </div>
-
-        <!-- Host Manage Timing Section -->
-        <div class="form-card" style="margin-top: 2rem;">
-            <h3><i class="fas fa-clock"></i> Quick Host Timing & Status Control</h3>
-            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem;">Already listed? Update your available hours or pause your listing anytime.</p>
-            <div id="host-manage-list"></div>
-        </div>
+    <div class="form-group"><label>Hourly Rate (₹) *</label><input type="number" id="hRate" value="50"></div>
+    <div class="form-group"><label>Exact Address (Locked) *</label><input id="hAddr" placeholder="House/Shop No & Street"></div>
+    <div class="form-group"><label>Google Maps Link / GPS *</label>
+      <div class="otp-row"><input id="hMap" placeholder="Paste Maps link"><button class="btn btn-dark" type="button" onclick="getGPS()">Use GPS</button></div>
     </div>
+    <div class="form-group"><label>Available Timing *</label><input id="hTime" value="08:00 AM - 10:00 PM"></div>
+    <button class="btn btn-green" style="width:100%" onclick="addSpace()">Publish Parking Space</button>
+  </div>
 
-    <!-- TAB 3: MY BOOKINGS -->
-    <div id="section-bookings" class="section">
-        <h2 style="margin-bottom: 1rem;">Your Confirmed Parking Passes</h2>
-        <div id="bookings-list" class="grid"></div>
-    </div>
-
-    <!-- TAB 4: SECRET ADMIN PANEL -->
-    <div id="section-admin" class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h2><i class="fas fa-user-shield" style="color: var(--danger);"></i> HourlyPark Admin Control Panel</h2>
-            <button class="btn-danger" onclick="switchTab('find')">Exit Admin</button>
-        </div>
-        
-        <div class="grid" style="margin-bottom: 2rem;">
-            <div class="card">
-                <span class="card-sub">Total Active Spaces</span>
-                <div class="price-tag" id="adm-total-spaces">0</div>
-            </div>
-            <div class="card">
-                <span class="card-sub">Total Bookings</span>
-                <div class="price-tag" id="adm-total-bookings">0</div>
-            </div>
-            <div class="card">
-                <span class="card-sub">Advance UPI Collected</span>
-                <div class="price-tag" style="color: var(--accent);" id="adm-total-rev">₹0</div>
-            </div>
-        </div>
-
-        <h3 style="margin-bottom: 10px;">All Customer Bookings & UTR Verification</h3>
-        <div id="admin-bookings-table" style="overflow-x: auto; background: white; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 2rem;"></div>
-
-        <h3 style="margin-bottom: 10px;">Manage & Verify Listed Parking Spaces</h3>
-        <div id="admin-spaces-list" class="grid"></div>
-    </div>
+  <div class="section-box" id="bookings">
+    <h2>Your Confirmed Passes</h2>
+    <div id="passList"><p style="font-size:13px;color:#64748b">No bookings yet.</p></div>
+  </div>
 </div>
 
-<!-- BOOKING & ADVANCE UPI PAYMENT MODAL -->
-<div class="modal-overlay" id="booking-modal">
-    <div class="modal">
-        <button class="close-modal" onclick="closeModal()">×</button>
-        <h3 id="m-title" style="margin-bottom: 4px;">Book Parking</h3>
-        <p id="m-area" class="card-sub"></p>
-
-        <form id="book-form" onsubmit="confirmBooking(event)">
-            <input type="hidden" id="m-spot-id">
-            <div class="row-2">
-                <div class="form-group">
-                    <label>Your Name *</label>
-                    <input type="text" id="b-name" required placeholder="Driver Name">
-                </div>
-                <div class="form-group">
-                    <label>Mobile Number *</label>
-                    <input type="tel" id="b-phone" required pattern="[0-9]{10}" placeholder="10-digit WhatsApp">
-                </div>
-            </div>
-
-            <div class="row-2">
-                <div class="form-group">
-                    <label>Vehicle Number *</label>
-                    <input type="text" id="b-veh-no" required placeholder="e.g., DL 01 AB 1234" style="text-transform: uppercase;">
-                </div>
-                <div class="form-group">
-                    <label>Duration (Hours) *</label>
-                    <input type="number" id="b-hours" required min="1" max="48" value="2" onchange="updatePriceCalc()">
-                </div>
-            </div>
-
-            <div class="row-2">
-                <div class="form-group">
-                    <label>Arrival Time *</label>
-                    <input type="time" id="b-time" required>
-                </div>
-                <div class="form-group">
-                    <label>Driver ID Proof (Mandatory) *</label>
-                    <select id="b-idtype">
-                        <option value="Driving License">Driving License</option>
-                        <option value="Aadhaar Card">Aadhaar Card</option>
-                        <option value="RC Copy">Vehicle RC</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Payment Calculation -->
-            <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;">
-                <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
-                    <span>Total Parking Fee (<span id="calc-hrs">2</span> hrs):</span>
-                    <strong id="calc-total">₹80</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.95rem; color: var(--accent-hover); margin-top: 4px;">
-                    <span>Advance Booking Fee (Pay Now 25%):</span>
-                    <strong id="calc-advance">₹20</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-top: 4px;">
-                    <span>Pay Balance Directly at Gate:</span>
-                    <span id="calc-balance">₹60</span>
-                </div>
-            </div>
-
-            <!-- UPI Payment Box -->
-            <div class="upi-box">
-                <div style="font-size: 0.85rem; font-weight: 600; color: #065f46;">Step 1: Pay Advance via GPay / PhonePe / Paytm UPI</div>
-                <div class="upi-id" id="upi-text">7048967651@sbi</div>
-                <button type="button" onclick="copyUPI()" style="background: #065f46; color: white; border: none; padding: 4px 10px; border-radius: 5px; font-size: 0.75rem; cursor: pointer; margin-left: 5px;">
-                    <i class="fas fa-copy"></i> Copy UPI
-                </button>
-                <div style="margin-top: 8px;">
-                    <a id="upi-deep-link" href="#" class="btn-blue" style="text-decoration: none; font-size: 0.85rem; display: inline-block;">
-                        <i class="fas fa-mobile-alt"></i> Open UPI App to Pay <span id="btn-pay-amt">₹20</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Step 2: Enter 12-Digit UPI Transaction / UTR ID *</label>
-                <input type="text" id="b-utr" required minlength="6" placeholder="e.g., 434512987654">
-            </div>
-
-            <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 10px; border-radius: 8px; font-size: 0.8rem; color: #991b1b; margin-bottom: 12px;">
-                <input type="checkbox" id="b-risk" required style="width: auto; margin-right: 5px;">
-                <strong>Owner's Risk Policy:</strong> I agree that parking is strictly at vehicle owner's own risk. HourlyPark & the space host are not liable for theft, scratch, or natural damage. Exact address unlocks after clicking confirm.
-            </div>
-
-            <button type="submit" class="btn-primary" style="width: 100%; font-size: 1rem;">
-                <i class="fas fa-lock-open"></i> Confirm & Unlock Exact Address
-            </button>
-        </form>
+<div class="modal" id="bookModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">×</span>
+    <h3 id="mTitle">Book Parking</h3>
+    <div class="form-group"><label>Your Name *</label><input id="cName" placeholder="Driver Name"></div>
+    <div class="form-group"><label>Mobile (OTP Verify) *</label>
+      <div class="otp-row"><input id="cPhone" maxlength="10" placeholder="10-digit number"><button class="btn" type="button" onclick="sendOtp('c')">Send OTP</button></div>
+      <div class="otp-row" id="cOtpRow" style="display:none;margin-top:6px"><input id="cOtpIn" maxlength="4" placeholder="Enter OTP"><button class="btn btn-green" type="button" onclick="verifyOtp('c')">Verify</button></div>
+      <span class="verified-tag" id="cVerTag">✓ Number Verified</span>
     </div>
+    <div class="form-group"><label>Vehicle Number *</label><input id="cVeh" placeholder="DL 01 AB 1234"></div>
+    <div class="form-group"><label>Hours *</label><input type="number" id="cHrs" value="2" min="1" onchange="calcFee()"></div>
+    <div class="form-group"><label>Driver ID Proof *</label><select id="cId"><option>Driving License</option><option>Aadhaar Card</option><option>Vehicle RC</option></select></div>
+    <div class="upi-box">
+      <div id="feeText" style="font-weight:700"></div>
+      <div style="margin:6px 0;font-size:14px">Pay 25% Advance UPI: <b>7048967651@sbi</b></div>
+      <button class="btn btn-dark" type="button" onclick="navigator.clipboard.writeText('7048967651@sbi');alert('UPI Copied!')">Copy UPI ID</button>
+    </div>
+    <div class="form-group"><label>12-Digit UPI UTR / Ref ID *</label><input id="cUtr" maxlength="12" placeholder="Enter 12-digit UTR"></div>
+    <div class="form-group"><label><input type="checkbox" id="cAgree"> I agree parking is at Owner's Risk.</label></div>
+    <button class="btn btn-green" style="width:100%" onclick="confirmBook()">Confirm &amp; Unlock Address</button>
+  </div>
 </div>
-
-<!-- Floating WhatsApp Support -->
-<a href="https://wa.me/917048967651?text=Hi%20HourlyPark%20Support,%20I%20need%20help%20with%20parking." target="_blank" class="wa-float">
-    <i class="fab fa-whatsapp fa-lg"></i> Help / Support
-</a>
 
 <footer>
-    <p><strong>HourlyPark India</strong> — Safe, Verified Hourly Parking Network</p>
-    <p style="margin-top: 5px;">24x7 Support WhatsApp: +91 7048967651 | All parkings are subject to Owner's Risk & ID Verification.</p>
-    <span class="admin-trigger" onclick="openAdminPrompt()">Admin Login</span>
+  <b>HourlyPark India</b> • Support WhatsApp: <a href="https://wa.me">+91 7048967651</a> • <a href="javascript:adminLogin()">Admin</a>
 </footer>
 
+<script src="https://unpkg.com"></script>
 <script>
-    // Default Initial Parking Spots
-    const defaultSpots = [
-        {
-            id: 101,
-            hostName: "Vikram Malhotra",
-            phone: "9811001122",
-            area: "Preet Vihar, Near Metro Gate 2, Delhi",
-            exactAddress: "House No. 42, G-Block, Near Community Center, Preet Vihar, Delhi - 110092",
-            vehicle: "Car & Bike",
-            price: 40,
-            timing: "07:00 AM - 11:00 PM",
-            security: "CCTV + Gated Society",
-            verified: true,
-            active: true
-        },
-        {
-            id: 102,
-            hostName: "Amit Verma",
-            phone: "9871223344",
-            area: "Laxmi Nagar Market, Vikas Marg, Delhi",
-            exactAddress: "Plot 15, Back Lane, Opposite Metro Pillar 34, Laxmi Nagar, Delhi - 110092",
-            vehicle: "Bike",
-            price: 20,
-            timing: "09:00 AM - 10:00 PM",
-            security: "Covered Shade + Guard",
-            verified: true,
-            active: true
-        },
-        {
-            id: 103,
-            hostName: "Sandeep Gupta",
-            phone: "9910556677",
-            area: "Connaught Place, Outer Circle Block M, New Delhi",
-            exactAddress: "M-28 Private Driveway, Shankar Market Road, Connaught Place, New Delhi",
-            vehicle: "Car",
-            price: 60,
-            timing: "24 Hours",
-            security: "CCTV + Gated Society",
-            verified: true,
-            active: true
-        },
-        {
-            id: 104,
-            hostName: "Neha Kapoor",
-            phone: "9818998877",
-            area: "Noida Sector 18, Near Atta Market",
-            exactAddress: "B-12 Basement Slot 4, Sector 18, Noida - 201301",
-            vehicle: "Car & Bike",
-            price: 50,
-            timing: "08:00 AM - 11:30 PM",
-            security: "Covered Shade + Guard",
-            verified: true,
-            active: true
-        }
-    ];
+let spaces = JSON.parse(localStorage.getItem('hp_spaces')) || [
+  {id:1,area:'Preet Vihar Block C',type:'Car',rate:50,time:'08:00 AM - 10:00 PM',addr:'C-42, Near Metro Gate 2, Preet Vihar',map:'https://google.com'},
+  {id:2,area:'Patparganj Industrial Area',type:'Bike',rate:20,time:'09:00 AM - 09:00 PM',addr:'Plot 18, Main Road, Patparganj',map:'https://google.com'},
+  {id:3,area:'Laxmi Nagar Vikas Marg',type:'Car',rate:50,time:'24 Hours',addr:'G-15, Vikas Marg, Laxmi Nagar',map:'https://google.com'}
+];
+let bookings = JSON.parse(localStorage.getItem('hp_bookings')) || [];
+let otps = {h:'',c:''}, verified = {h:false,c:false}, selSpace = null;
 
-    // Load from LocalStorage or initialize
-    let spots = JSON.parse(localStorage.getItem('hp_spots')) || defaultSpots;
-    let bookings = JSON.parse(localStorage.getItem('hp_bookings')) || [];
-    let selectedSpot = null;
+const map = L.map('map').setView([28.636, 77.295], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+let markers = [];
 
-    function saveData() {
-        localStorage.setItem('hp_spots', JSON.stringify(spots));
-        localStorage.setItem('hp_bookings', JSON.stringify(bookings));
+function renderSpaces(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const vf = document.getElementById('vehicleFilter').value;
+  const grid = document.getElementById('spacesGrid');
+  grid.innerHTML = '';
+  markers.forEach(m => map.removeLayer(m)); markers = [];
+  spaces.filter(s => s.area.toLowerCase().includes(q) && (vf=='All' || s.type==vf)).forEach(s => {
+    grid.innerHTML += `<div class="card"><span class="badge">${s.type}</span><h3>${s.area}</h3><div class="price">₹${s.rate}/hr</div><p style="font-size:13px;color:#64748b">Timing: ${s.time}<br>🔒 Address locked until booking</p><button class="btn" style="width:100%;margin-top:10px" onclick="openBook(${s.id})">Book Now</button></div>`;
+    if(s.lat && s.lng){
+      let m = L.marker([s.lat,s.lng]).addTo(map).bindPopup(`<b>${s.area}</b><br>${s.type} • ₹${s.rate}/hr`);
+      markers.push(m);
     }
+  });
+}
 
-    // Navigation
-    function switchTab(tab) {
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        
-        document.getElementById('section-' + tab).classList.add('active');
-        const navBtn = document.getElementById('tab-' + tab);
-        if (navBtn) navBtn.classList.add('active');
-
-        document.getElementById('hero-banner').style.display = (tab === 'find') ? 'block' : 'none';
-
-        if (tab === 'find') renderListings();
-        if (tab === 'host') renderHostManage();
-        if (tab === 'bookings') renderBookings();
-        if (tab === 'admin') renderAdmin();
-    }
-
-    // Render Available Parking Spots
-    function renderListings() {
-        const grid = document.getElementById('listings-grid');
-        const query = document.getElementById('search-area').value.toLowerCase();
-        const vehFilter = document.getElementById('filter-vehicle').value;
-
-        const filtered = spots.filter(s => {
-            if (!s.active) return false;
-            const matchArea = s.area.toLowerCase().includes(query);
-            const matchVeh = vehFilter === 'ALL' || s.vehicle.includes(vehFilter);
-            return matchArea && matchVeh;
-        });
-
-        if (filtered.length === 0) {
-            grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 3rem; background: white; border-radius: 12px;">
-                <h3>No parking spots found in this area yet.</h3>
-                <p style="color: var(--muted); margin: 8px 0 15px;">Try searching another area or list your own space!</p>
-                <button class="btn-primary" onclick="switchTab('host')">List Your Space</button>
-            </div>`;
-            return;
-        }
-
-        grid.innerHTML = filtered.map(spot => `
-            <div class="card">
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="badge ${spot.verified ? 'badge-green' : 'badge-gray'}">
-                            ${spot.verified ? '<i class="fas fa-check-circle"></i> ID Verified Host' : 'Pending Verification'}
-                        </span>
-                        <span class="badge badge-blue">${spot.vehicle}</span>
-                    </div>
-                    <h3 class="card-title">${spot.area}</h3>
-                    <p class="card-sub"><i class="fas fa-lock" style="color: var(--warning);"></i> Exact House/Gate Address Locked (Unlocks after booking)</p>
-                    <div class="features">
-                        <span class="feat-tag"><i class="fas fa-shield-alt"></i> ${spot.security}</span>
-                        <span class="feat-tag"><i class="fas fa-clock"></i> ${spot.timing}</span>
-                    </div>
-                </div>
-                <div style="border-top: 1px solid var(--border); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
-                    <div class="price-tag">₹${spot.price}<span>/hr</span></div>
-                    <button class="btn-primary" onclick="openBookingModal(${spot.id})">Book Now</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    // Open Booking Modal
-    function openBookingModal(id) {
-        selectedSpot = spots.find(s => s.id === id);
-        if (!selectedSpot) return;
-
-        document.getElementById('m-spot-id').value = selectedSpot.id;
-        document.getElementById('m-title').innerText = "Book: " + selectedSpot.area;
-        document.getElementById('m-area').innerText = `Rate: ₹${selectedSpot.price}/hr | Available: ${selectedSpot.timing}`;
-        
-        // Set default time to current + 15 mins
-        const now = new Date();
-        document.getElementById('b-time').value = now.toTimeString().slice(0,5);
-        
-        updatePriceCalc();
-        document.getElementById('booking-modal').classList.add('open');
-    }
-
-    function closeModal() {
-        document.getElementById('booking-modal').classList.remove('open');
-    }
-
-    function updatePriceCalc() {
-        if (!selectedSpot) return;
-        const hrs = parseInt(document.getElementById('b-hours').value) || 1;
-        const total = hrs * selectedSpot.price;
-        const advance = Math.max(10, Math.round(total * 0.25)); // 25% advance, min ₹10
-        const balance = total - advance;
-
-        document.getElementById('calc-hrs').innerText = hrs;
-        document.getElementById('calc-total').innerText = '₹' + total;
-        document.getElementById('calc-advance').innerText = '₹' + advance;
-        document.getElementById('calc-balance').innerText = '₹' + balance;
-        document.getElementById('btn-pay-amt').innerText = '₹' + advance;
-
-        // Update UPI Deep Link
-        const upiUrl = `upi://pay?pa=7048967651@sbi&pn=HourlyPark&am=${advance}&cu=INR&tn=ParkingBooking`;
-        document.getElementById('upi-deep-link').href = upiUrl;
-    }
-
-    function copyUPI() {
-        navigator.clipboard.writeText("7048967651@sbi");
-        alert("UPI ID copied: 7048967651@sbi");
-    }
-
-    // Confirm Booking & Unlock Exact Address
-    function confirmBooking(e) {
-        e.preventDefault();
-        const hrs = parseInt(document.getElementById('b-hours').value) || 1;
-        const total = hrs * selectedSpot.price;
-        const advance = Math.max(10, Math.round(total * 0.25));
-
-        const newBooking = {
-            bookingId: "HP" + Math.floor(100000 + Math.random() * 900000),
-            spotId: selectedSpot.id,
-            area: selectedSpot.area,
-            exactAddress: selectedSpot.exactAddress,
-            hostName: selectedSpot.hostName,
-            hostPhone: selectedSpot.phone,
-            driverName: document.getElementById('b-name').value,
-            driverPhone: document.getElementById('b-phone').value,
-            vehicleNo: document.getElementById('b-veh-no').value.toUpperCase(),
-            hours: hrs,
-            time: document.getElementById('b-time').value,
-            idType: document.getElementById('b-idtype').value,
-            totalAmount: total,
-            advancePaid: advance,
-            balanceDue: total - advance,
-            utr: document.getElementById('b-utr').value,
-            date: new Date().toLocaleDateString()
-        };
-
-        bookings.unshift(newBooking);
-        saveData();
-        closeModal();
-        document.getElementById('book-form').reset();
-        
-        alert(`Booking Confirmed! Pass ID: ${newBooking.bookingId}
-Exact Address & Host Phone Unlocked in 'My Bookings'.`);
-        switchTab('bookings');
-    }
-
-    // Render My Bookings (Unlocked Details)
-    function renderBookings() {
-        const list = document.getElementById('bookings-list');
-        if (bookings.length === 0) {
-            list.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 3rem; background: white; border-radius: 12px;">
-                <h3>No active bookings found.</h3>
-                <p style="color: var(--muted); margin: 8px 0 15px;">Book a parking space to unlock exact address and gate pass.</p>
-                <button class="btn-primary" onclick="switchTab('find')">Find Parking</button>
-            </div>`;
-            return;
-        }
-
-        list.innerHTML = bookings.map(b => `
-            <div class="card" style="border-left: 5px solid var(--accent);">
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="badge badge-green">PASS: ${b.bookingId}</span>
-                        <span style="font-size:0.8rem; color:var(--muted);">${b.date} | ${b.time}</span>
-                    </div>
-                    <h3 class="card-title">${b.area}</h3>
-                    
-                    <div style="background: #f0fdf4; padding: 10px; border-radius: 8px; margin: 10px 0; border: 1px solid #bbf7d0;">
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #065f46; text-transform: uppercase;">Unlocked Exact Address:</div>
-                        <div style="font-weight: 700; font-size: 0.95rem; margin: 3px 0;">${b.exactAddress}</div>
-                        <div style="font-size: 0.85rem; margin-top: 5px;">
-                            <strong>Host:</strong> ${b.hostName} | <a href="tel:${b.hostPhone}" style="color: var(--blue); font-weight:700;"><i class="fas fa-phone"></i> ${b.hostPhone}</a>
-                        </div>
-                    </div>
-
-                    <p style="font-size: 0.85rem;"><strong>Vehicle:</strong> ${b.vehicleNo} (${b.hours} Hrs)</p>
-                    <p style="font-size: 0.85rem;"><strong>Advance Paid:</strong> ₹${b.advancePaid} (UTR: ${b.utr})</p>
-                    <p style="font-size: 0.85rem; color: var(--danger);"><strong>Pay at Gate:</strong> ₹${b.balanceDue}</p>
-                </div>
-                <div style="margin-top: 12px;">
-                    <a href="https://wa.me/91${b.hostPhone}?text=Hi%20${encodeURIComponent(b.hostName)},%20I%20have%20booked%20your%20HourlyPark%20space%20(Pass:%20${b.bookingId})%20for%20vehicle%20${encodeURIComponent(b.vehicleNo)}." target="_blank" class="btn-primary" style="width:100%; text-decoration:none; font-size:0.85rem;">
-                        <i class="fab fa-whatsapp"></i> Message Host on WhatsApp
-                    </a>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    // Add New Host Listing
-    function addHostListing(e) {
-        e.preventDefault();
-        const newSpot = {
-            id: Date.now(),
-            hostName: document.getElementById('h-name').value,
-            phone: document.getElementById('h-phone').value,
-            area: document.getElementById('h-area').value,
-            exactAddress: document.getElementById('h-exact').value,
-            vehicle: document.getElementById('h-vehicle').value,
-            price: parseInt(document.getElementById('h-price').value),
-            timing: document.getElementById('h-timing').value,
-            security: document.getElementById('h-security').value,
-            idType: document.getElementById('h-idtype').value,
-            verified: true,
-            active: true
-        };
-
-        spots.unshift(newSpot);
-        saveData();
-        document.getElementById('host-form').reset();
-        alert("Congratulations! Your parking space is now LIVE on HourlyPark.");
-        switchTab('find');
-    }
-
-    // Host Manage Timing
-    function renderHostManage() {
-        const container = document.getElementById('host-manage-list');
-        container.innerHTML = spots.map(s => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding: 10px; border-bottom: 1px solid var(--border); flex-wrap:wrap; gap:8px;">
-                <div>
-                    <strong>${s.area}</strong> <span style="font-size:0.8rem; color:var(--muted);">(${s.hostName})</span><br>
-                    <span style="font-size:0.85rem; color: var(--blue);">Timing: ${s.timing}</span>
-                </div>
-                <div style="display:flex; gap:6px;">
-                    <button class="btn-blue" style="padding: 6px 10px; font-size:0.8rem;" onclick="editTiming(${s.id})">Edit Timing</button>
-                    <button class="btn-danger" style="padding: 6px 10px; font-size:0.8rem;" onclick="toggleSpotStatus(${s.id})">${s.active ? 'Pause' : 'Activate'}</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function editTiming(id) {
-        const spot = spots.find(s => s.id === id);
-        if (!spot) return;
-        const newTime = prompt("Enter updated available timing (e.g., 10:00 AM - 08:00 PM):", spot.timing);
-        if (newTime && newTime.trim() !== "") {
-            spot.timing = newTime.trim();
-            saveData();
-            renderHostManage();
-            alert("Timing updated successfully!");
-        }
-    }
-
-    function toggleSpotStatus(id) {
-        const spot = spots.find(s => s.id === id);
-        if (!spot) return;
-        spot.active = !spot.active;
-        saveData();
-        renderHostManage();
-        if (document.getElementById('section-admin').classList.contains('active')) renderAdmin();
-    }
-
-    // Secret Admin Panel (PIN: 7651)
-    function openAdminPrompt() {
-        const pin = prompt("Enter HourlyPark Admin PIN:");
-        if (pin === "7651") {
-            switchTab('admin');
-        } else if (pin !== null) {
-            alert("Incorrect Admin PIN!");
-        }
-    }
-
-    function renderAdmin() {
-        document.getElementById('adm-total-spaces').innerText = spots.length;
-        document.getElementById('adm-total-bookings').innerText = bookings.length;
-        const totalRev = bookings.reduce((sum, b) => sum + (b.advancePaid || 0), 0);
-        document.getElementById('adm-total-rev').innerText = '₹' + totalRev;
-
-        const bTable = document.getElementById('admin-bookings-table');
-        if (bookings.length === 0) {
-            bTable.innerHTML = "<p style='color:var(--muted);'>No bookings recorded yet.</p>";
-        } else {
-            bTable.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:left;">
-                <tr style="border-bottom:2px solid var(--border);">
-                    <th style="padding:8px;">Pass ID</th>
-                    <th style="padding:8px;">Driver & Vehicle</th>
-                    <th style="padding:8px;">Location</th>
-                    <th style="padding:8px;">Advance / UTR</th>
-                    <th style="padding:8px;">Action</th>
-                </tr>
-                ${bookings.map((b, idx) => `
-                    <tr style="border-bottom:1px solid var(--border);">
-                        <td style="padding:8px;"><strong>${b.bookingId}</strong><br>${b.date}</td>
-                        <td style="padding:8px;">${b.driverName} (${b.driverPhone})<br><strong>${b.vehicleNo}</strong></td>
-                        <td style="padding:8px;">${b.area}</td>
-                        <td style="padding:8px; color:var(--accent-hover);"><strong>₹${b.advancePaid}</strong><br>UTR: ${b.utr}</td>
-                        <td style="padding:8px;"><button class="btn-danger" onclick="deleteBooking(${idx})">Delete</button></td>
-                    </tr>
-                `).join('')}
-            </table>`;
-        }
-
-        const sList = document.getElementById('admin-spaces-list');
-        sList.innerHTML = spots.map(s => `
-            <div class="card">
-                <div>
-                    <strong>${s.area}</strong>
-                    <p style="font-size:0.8rem; color:var(--muted);">Host: ${s.hostName} (${s.phone})</p>
-                    <p style="font-size:0.8rem;">Exact: ${s.exactAddress}</p>
-                    <p style="font-size:0.8rem;">Rate: ₹${s.price}/hr | Status: ${s.active ? 'Active' : 'Paused'}</p>
-                </div>
-                <div style="margin-top:10px; display:flex; gap:8px;">
-                    <button class="btn-blue" onclick="toggleSpotStatus(${s.id})">${s.active ? 'Pause' : 'Enable'}</button>
-                    <button class="btn-danger" onclick="deleteSpot(${s.id})">Remove</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function deleteSpot(id) {
-        if (confirm("Are you sure you want to delete this parking listing?")) {
-            spots = spots.filter(s => s.id !== id);
-            saveData();
-            renderAdmin();
-        }
-    }
-
-    function deleteBooking(idx) {
-        if (confirm("Delete this booking record?")) {
-            bookings.splice(idx, 1);
-            saveData();
-            renderAdmin();
-        }
-    }
-
-    // Initial Render
-    renderListings();
+function sendOtp(p){
+  const ph = document.getElementById(p+'Phone').value;
+  if(ph.length!==10) return alert('Enter valid 10-digit number');
+  otps[p] = Math.floor(1000 + Math.random()*9000).toString();
+  document.getElementById(p+'OtpRow').style.display='flex';
+  alert('Your HourlyPark OTP is: ' + otps[p]);
+}
+function verifyOtp(p){
+  if(document.getElementById(p+'OtpIn').value === otps[p]){
+    verified[p] = true;
+    document.getElementById(p+'OtpRow').style.display='none';
+    document.getElementById(p+'VerTag').style.display='block';
+  } else alert('Wrong OTP!');
+}
+function getGPS(){
+  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('hMap').value = `https://google.com{pos.coords.latitude},${pos.coords.longitude}`;
+  });
+}
+function addSpace(){
+  if(!verified.h) return alert('Please verify mobile via OTP first');
+  const area = document.getElementById('hArea').value, addr = document.getElementById('hAddr').value;
+  if(!area || !addr) return alert('Fill all required fields');
+  spaces.unshift({
+    id:Date.now(), area, type:document.getElementById('hType').value,
+    rate:Number(document.getElementById('hRate').value), time:document.getElementById('hTime').value,
+    addr, map:document.getElementById('hMap').value || 'https://google.com',
+    lat:28.636 + (Math.random()-0.5)*0.02, lng:77.295 + (Math.random()-0.5)*0.02,
+    owner:document.getElementById('hPhone').value
+  });
+  localStorage.setItem('hp_spaces', JSON.stringify(spaces));
+  renderSpaces(); alert('Parking Space Listed Live!');
+}
+function openBook(id){
+  selSpace = spaces.find(s=>s.id===id);
+  document.getElementById('mTitle').innerText = 'Book: ' + selSpace.area;
+  document.getElementById('bookModal').style.display='block';
+  calcFee();
+}
+function closeModal(){ document.getElementById('bookModal').style.display='none'; }
+function calcFee(){
+  const hrs = Number(document.getElementById('cHrs').value)||1;
+  const tot = selSpace.rate * hrs, adv = Math.ceil(tot * 0.25);
+  document.getElementById('feeText').innerText = `Total: ₹${tot} | Advance (25%): ₹${adv} | At Gate: ₹${tot-adv}`;
+}
+function confirmBook(){
+  if(!verified.c) return alert('Verify mobile via OTP first');
+  const name=document.getElementById('cName').value, veh=document.getElementById('cVeh').value, utr=document.getElementById('cUtr').value;
+  if(!name || !veh || utr.length<6 || !document.getElementById('cAgree').checked) return alert('Complete all fields, UTR & agreement');
+  const hrs = Number(document.getElementById('cHrs').value)||1, tot = selSpace.rate*hrs, adv = Math.ceil(tot*0.25);
+  const b = {id:Date.now(), spot:selSpace.area, addr:selSpace.addr, map:selSpace.map, owner:selSpace.owner, name, veh, hrs, tot, adv, utr};
+  bookings.unshift(b); localStorage.setItem('hp_bookings', JSON.stringify(bookings));
+  closeModal(); renderPasses();
+  const msg = encodeURIComponent(`New HourlyPark Booking!\nSpot: ${b.spot}\nCustomer: ${b.name} (${b.veh})\nHours: ${b.hrs} | Adv Paid: ₹${b.adv}\nUTR: ${b.utr}`);
+  if(confirm('Booking Confirmed! Exact Address Unlocked below. Send alert to Admin WhatsApp?')){
+    window.open(`https://wa.me{msg}`, '_blank');
+  }
+}
+function renderPasses(){
+  const pl = document.getElementById('passList');
+  if(!bookings.length) return;
 </script>
-
 </body>
 </html>
